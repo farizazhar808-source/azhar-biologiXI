@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biologi XI — Study Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f12;
+    --surface: #161a20;
+    --surface2: #1e242d;
+    --border: #2a3040;
+    --accent: #4ade80;
+    --accent2: #f59e0b;
+    --accent3: #60a5fa;
+    --accent4: #f472b6;
+    --text: #e8edf5;
+    --text-muted: #8a95a8;
+    --red: #f87171;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,15,18,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex; align-items: center; gap: 0;
+    height: 56px;
+    overflow-x: auto;
+  }
+  .nav-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--accent);
+    white-space: nowrap;
+    margin-right: 2rem;
+    font-weight: 700;
+  }
+  .nav-tabs { display: flex; gap: 0.25rem; }
+  .tab-btn {
+    background: none; border: none; color: var(--text-muted);
+    padding: 0.5rem 0.9rem; border-radius: 8px;
+    cursor: pointer; font-size: 0.82rem; font-family: 'DM Sans', sans-serif;
+    font-weight: 500; white-space: nowrap; transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--surface2); }
+  .tab-btn.active { color: var(--accent); background: rgba(74,222,128,0.1); }
+
+  /* SECTIONS */
+  .section { display: none; padding: 2rem 1.5rem; max-width: 900px; margin: 0 auto; }
+  .section.active { display: block; animation: fadeUp 0.4s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* HERO */
+  .hero { text-align: center; padding: 3rem 1.5rem 2rem; }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    font-weight: 900; line-height: 1.05;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 0.75rem;
+  }
+  .hero p { color: var(--text-muted); font-size: 1rem; max-width: 500px; margin: 0 auto 2rem; }
+  .hero-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; max-width: 500px; margin: 0 auto; }
+  @media (min-width: 500px) { .hero-grid { grid-template-columns: repeat(4, 1fr); max-width: 700px; } }
+  .hero-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.25rem 0.75rem; cursor: pointer;
+    transition: all 0.25s; text-align: center;
+  }
+  .hero-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(74,222,128,0.12); }
+  .hero-card .emoji { font-size: 1.75rem; margin-bottom: 0.5rem; }
+  .hero-card .label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* RANGKUMAN */
+  .chapter-grid { display: grid; gap: 1rem; }
+  .chapter-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; transition: all 0.2s;
+  }
+  .chapter-header {
+    display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.25rem;
+    cursor: pointer; user-select: none;
+  }
+  .chapter-header:hover { background: var(--surface2); }
+  .chapter-num {
+    font-family: 'DM Mono', monospace; font-size: 0.75rem;
+    color: var(--accent); background: rgba(74,222,128,0.1);
+    padding: 0.2rem 0.5rem; border-radius: 6px; font-weight: 500;
+  }
+  .chapter-title { font-weight: 600; font-size: 0.95rem; flex: 1; }
+  .chapter-arrow { color: var(--text-muted); transition: transform 0.3s; font-size: 0.9rem; }
+  .chapter-card.open .chapter-arrow { transform: rotate(180deg); }
+  .chapter-body { display: none; padding: 0 1.25rem 1.25rem; }
+  .chapter-card.open .chapter-body { display: block; }
+
+  .tag {
+    display: inline-block; font-size: 0.7rem; font-weight: 600;
+    padding: 0.2rem 0.6rem; border-radius: 20px; margin-bottom: 0.5rem;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .tag-hafal { background: rgba(245,158,11,0.15); color: var(--accent2); }
+  .tag-paham { background: rgba(96,165,250,0.15); color: var(--accent3); }
+
+  .sub-section { margin-bottom: 1.25rem; }
+  .sub-section h4 { font-size: 0.85rem; font-weight: 600; color: var(--accent3); margin-bottom: 0.6rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .sub-section p, .sub-section li { font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; }
+  .sub-section ul, .sub-section ol { padding-left: 1.2rem; }
+  .sub-section li { margin-bottom: 0.3rem; }
+  .highlight { color: var(--text); font-weight: 500; }
+  .key { color: var(--accent2); font-weight: 600; }
+  .concept { color: var(--accent3); font-weight: 600; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+
+  /* FLASHCARD */
+  .fc-controls { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .fc-select {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    padding: 0.5rem 1rem; border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem; cursor: pointer; flex: 1; min-width: 180px;
+  }
+  .fc-counter { font-family: 'DM Mono', monospace; font-size: 0.85rem; color: var(--text-muted); }
+  .fc-wrap { perspective: 1200px; max-width: 600px; margin: 0 auto; }
+  .fc-card {
+    position: relative; width: 100%; min-height: 220px;
+    cursor: pointer; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .fc-card.flipped { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute; inset: 0; border-radius: 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 2rem; text-align: center; backface-visibility: hidden;
+    border: 1px solid var(--border);
+  }
+  .fc-front {
+    background: linear-gradient(135deg, var(--surface), var(--surface2));
+  }
+  .fc-back {
+    background: linear-gradient(135deg, rgba(74,222,128,0.08), rgba(96,165,250,0.08));
+    border-color: rgba(74,222,128,0.3);
+    transform: rotateY(180deg);
+  }
+  .fc-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 1rem; }
+  .fc-q { font-size: 1.05rem; font-weight: 600; line-height: 1.5; }
+  .fc-a { font-size: 0.92rem; color: var(--text-muted); line-height: 1.6; }
+  .fc-a strong { color: var(--accent); }
+  .fc-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 1rem; opacity: 0.6; }
+  .fc-nav { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.5rem; }
+  .btn {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    padding: 0.6rem 1.4rem; border-radius: 10px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500;
+    transition: all 0.2s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: var(--accent); color: #0d0f12; border-color: var(--accent); font-weight: 600; }
+  .btn-primary:hover { background: #22c55e; color: #0d0f12; }
+  .fc-spacer { height: 220px; }
+
+  /* SOAL */
+  .quiz-setup { max-width: 500px; margin: 0 auto; text-align: center; }
+  .quiz-setup h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 0.5rem; }
+  .quiz-setup p { color: var(--text-muted); margin-bottom: 2rem; font-size: 0.9rem; }
+  .quiz-topic-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 2rem; text-align: left; }
+  .topic-chip {
+    background: var(--surface); border: 2px solid var(--border);
+    border-radius: 10px; padding: 0.75rem 1rem; cursor: pointer;
+    font-size: 0.85rem; font-weight: 500; transition: all 0.2s; color: var(--text-muted);
+  }
+  .topic-chip.selected { border-color: var(--accent); color: var(--accent); background: rgba(74,222,128,0.08); }
+  .quiz-container { max-width: 680px; margin: 0 auto; }
+  .quiz-progress-bar { height: 4px; background: var(--surface2); border-radius: 2px; margin-bottom: 2rem; overflow: hidden; }
+  .quiz-progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.4s; }
+  .quiz-meta { display: flex; justify-content: space-between; margin-bottom: 1.5rem; font-size: 0.8rem; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+  .question-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.75rem; margin-bottom: 1rem; }
+  .question-text { font-size: 0.97rem; line-height: 1.6; margin-bottom: 1.5rem; font-weight: 500; }
+  .option-list { display: grid; gap: 0.65rem; }
+  .option-btn {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    padding: 0.85rem 1.1rem; border-radius: 10px; cursor: pointer; text-align: left;
+    font-family: 'DM Sans', sans-serif; font-size: 0.87rem; line-height: 1.4;
+    transition: all 0.2s; display: flex; gap: 0.75rem; align-items: flex-start;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent3); color: var(--text); }
+  .option-btn.correct { border-color: var(--accent); background: rgba(74,222,128,0.1); color: var(--accent); }
+  .option-btn.wrong { border-color: var(--red); background: rgba(248,113,113,0.1); color: var(--red); }
+  .option-letter { font-family: 'DM Mono', monospace; font-size: 0.75rem; font-weight: 700; opacity: 0.6; flex-shrink: 0; padding-top: 0.1rem; }
+  .explanation { background: rgba(74,222,128,0.06); border: 1px solid rgba(74,222,128,0.2); border-radius: 10px; padding: 1rem; margin-top: 0.75rem; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; display: none; }
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--accent); }
+  .quiz-result { text-align: center; padding: 2rem; }
+  .score-circle { width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
+  .score-num { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 900; color: var(--accent); }
+  .score-denom { font-size: 0.8rem; color: var(--text-muted); }
+  .result-msg { font-size: 1.1rem; margin-bottom: 0.5rem; font-weight: 600; }
+  .result-sub { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 2rem; }
+
+  /* METODE BELAJAR */
+  .method-grid { display: grid; gap: 1rem; }
+  @media (min-width: 600px) { .method-grid { grid-template-columns: repeat(2, 1fr); } }
+  .method-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.4rem; transition: all 0.2s;
+  }
+  .method-card:hover { border-color: var(--border); transform: translateY(-2px); }
+  .method-icon { font-size: 1.6rem; margin-bottom: 0.75rem; }
+  .method-title { font-weight: 700; font-size: 0.97rem; margin-bottom: 0.5rem; }
+  .method-num { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.35rem; }
+  .method-desc { font-size: 0.84rem; color: var(--text-muted); line-height: 1.6; }
+  .method-steps { margin-top: 0.75rem; }
+  .method-steps li { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.3rem; padding-left: 0.25rem; }
+  .method-tip { margin-top: 0.75rem; font-size: 0.8rem; background: rgba(245,158,11,0.08); border-left: 3px solid var(--accent2); padding: 0.5rem 0.75rem; border-radius: 0 6px 6px 0; color: var(--accent2); }
+
+  /* PAGE HEADERS */
+  .page-header { margin-bottom: 2rem; }
+  .page-header h2 { font-family: 'Playfair Display', serif; font-size: 1.9rem; font-weight: 900; margin-bottom: 0.4rem; }
+  .page-header p { color: var(--text-muted); font-size: 0.88rem; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">🧬 Bio XI <span style="font-size:0.7rem;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-weight:400;">by Azhar</span></div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="showSection('home')">Home</button>
+    <button class="tab-btn" onclick="showSection('rangkuman')">📚 Rangkuman</button>
+    <button class="tab-btn" onclick="showSection('flashcard')">🃏 Flashcard</button>
+    <button class="tab-btn" onclick="showSection('soal')">✏️ Soal</button>
+    <button class="tab-btn" onclick="showSection('metode')">💡 Metode</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="section active">
+  <div class="hero">
+    <h1>Biologi Kelas XI<br>Study Hub</h1>
+    <p>Kurikulum Merdeka · Bumi Aksara · Semua yang kamu butuhkan dalam satu tempat 🌿</p>
+    <p style="font-size:0.8rem;color:var(--text-muted);margin-top:-1rem;margin-bottom:2rem;">dibuat oleh <span style="color:var(--accent);font-weight:600;">Azhar</span></p>
+    <div class="hero-grid">
+      <div class="hero-card" onclick="showSection('rangkuman')">
+        <div class="emoji">📚</div>
+        <div class="label">Rangkuman</div>
+      </div>
+      <div class="hero-card" onclick="showSection('flashcard')">
+        <div class="emoji">🃏</div>
+        <div class="label">Flashcard</div>
+      </div>
+      <div class="hero-card" onclick="showSection('soal')">
+        <div class="emoji">✏️</div>
+        <div class="label">Latihan Soal</div>
+      </div>
+      <div class="hero-card" onclick="showSection('metode')">
+        <div class="emoji">💡</div>
+        <div class="label">Tips Belajar</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RANGKUMAN -->
+<div id="rangkuman" class="section">
+  <div class="page-header">
+    <h2>📚 Rangkuman Materi</h2>
+    <p>Klik tiap bab untuk expand. Warna kuning = hafal, biru = pahami.</p>
+  </div>
+  <div class="chapter-grid" id="chapterGrid"></div>
+</div>
+
+<!-- FLASHCARD -->
+<div id="flashcard" class="section">
+  <div class="page-header">
+    <h2>🃏 Flashcard</h2>
+    <p>Klik kartu untuk lihat jawaban. Metode blurting — tutup dulu, baru cek!</p>
+  </div>
+  <div class="fc-controls">
+    <select class="fc-select" id="fcSelect" onchange="loadFlashcards()">
+      <option value="all">Semua Materi</option>
+      <option value="sel">Sel & Organel</option>
+      <option value="transpor">Transpor Membran</option>
+      <option value="jaringan">Jaringan Tumbuhan</option>
+      <option value="jaringan_hewan">Jaringan Hewan</option>
+      <option value="gerak">Sistem Gerak</option>
+      <option value="sirkulasi">Sistem Sirkulasi</option>
+      <option value="pernapasan">Sistem Pernapasan</option>
+      <option value="pencernaan">Sistem Pencernaan</option>
+      <option value="ekskresi">Sistem Ekskresi</option>
+      <option value="saraf">Sistem Saraf</option>
+      <option value="hormon">Sistem Endokrin</option>
+      <option value="reproduksi">Reproduksi</option>
+      <option value="imun">Sistem Imun</option>
+    </select>
+    <span class="fc-counter" id="fcCounter">1 / 0</span>
+  </div>
+  <div class="fc-wrap">
+    <div class="fc-spacer" id="fcSpacer">
+      <div class="fc-card" id="fcCard" onclick="flipCard()">
+        <div class="fc-front">
+          <div class="fc-label">❓ Pertanyaan</div>
+          <div class="fc-q" id="fcQ">Loading...</div>
+          <div class="fc-hint">Klik untuk lihat jawaban</div>
+        </div>
+        <div class="fc-back">
+          <div class="fc-label">✅ Jawaban</div>
+          <div class="fc-a" id="fcA"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="fc-nav">
+    <button class="btn" onclick="prevCard()">← Prev</button>
+    <button class="btn btn-primary" onclick="flipCard()">Flip 🔄</button>
+    <button class="btn" onclick="nextCard()">Next →</button>
+  </div>
+</div>
+
+<!-- SOAL -->
+<div id="soal" class="section">
+  <div id="quizSetup" class="quiz-setup">
+    <h2>✏️ Latihan Soal</h2>
+    <p>Pilih topik, lalu jawab soal. Analisis setiap opsi — bukan cuma tebak!</p>
+    <div class="quiz-topic-grid" id="topicGrid"></div>
+    <button class="btn btn-primary" onclick="startQuiz()" style="width:100%;padding:0.9rem;">Mulai Latihan →</button>
+  </div>
+  <div id="quizContainer" class="quiz-container" style="display:none;"></div>
+  <div id="quizResult" class="quiz-result" style="display:none;"></div>
+</div>
+
+<!-- METODE -->
+<div id="metode" class="section">
+  <div class="page-header">
+    <h2>💡 Metode Belajar</h2>
+    <p>Dari TikTok & strategi terbukti — adaptasi buat biologi kelas 11.</p>
+  </div>
+  <div class="method-grid">
+    <div class="method-card">
+      <div class="method-num">01</div>
+      <div class="method-icon">🎨</div>
+      <div class="method-title">Catatan Visual</div>
+      <div class="method-desc">Gambar skema, diagram, dan alur. Biologi penuh konsep yang lebih mudah dipahami secara visual daripada teks.</div>
+      <ul class="method-steps">
+        <li>Gambar anatomi sendiri (otak, jantung, nefron)</li>
+        <li>Buat flowchart untuk siklus & proses</li>
+        <li>Color-code: merah = hafal, biru = pahami</li>
+      </ul>
+      <div class="method-tip">💡 Sambil gambar = sambil hafal anatomi. Jauh lebih nempel!</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">02</div>
+      <div class="method-icon">🧠</div>
+      <div class="method-title">Bedakan Logika & Hafalan</div>
+      <div class="method-desc">Jangan hafal semua. Nama enzim, lokasi, tahapan = hafal. Mekanisme proses = pahami alurnya.</div>
+      <ul class="method-steps">
+        <li>Hafal: nama hormon, enzim, organel, istilah latin</li>
+        <li>Pahami: cara kerja, mekanisme, regulasi</li>
+        <li>Buat daftar "wajib hafal" per bab</li>
+      </ul>
+      <div class="method-tip">💡 Contoh: nama enzim restriksi = hafal. Bagaimana PCR bekerja = pahami.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">03</div>
+      <div class="method-icon">🎭</div>
+      <div class="method-title">Analogi Absurd</div>
+      <div class="method-desc">Buat analogi konyol tapi masuk akal. Tujuannya menyederhanakan konsep yang susah.</div>
+      <ul class="method-steps">
+        <li>Mitokondria = dapur sel (penghasil energi)</li>
+        <li>Sel T sitotoksik = "pembunuh bayaran" imun</li>
+        <li>Nefron = mesin cuci + pemeras baju (filtrasi + reabsorpsi)</li>
+      </ul>
+      <div class="method-tip">💡 Makin absurd analoginya, makin mudah diingat.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">04</div>
+      <div class="method-icon">🌍</div>
+      <div class="method-title">Hubungkan ke Daily Life</div>
+      <div class="method-desc">Kaitkan materi dengan kejadian sehari-hari supaya memori tahan lama dan pemahaman lebih matang.</div>
+      <ul class="method-steps">
+        <li>Lagi luka → pikirkan mekanisme pembekuan darah</li>
+        <li>Lagi makan → nama enzim pencernaan apa?</li>
+        <li>Lagi olahraga → gimana jantung & paru adaptasi?</li>
+      </ul>
+      <div class="method-tip">💡 Otak yang terlatih koneksi = otak yang tidak mudah blank.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">05</div>
+      <div class="method-icon">🗺️</div>
+      <div class="method-title">Reverse Mind Mapping</div>
+      <div class="method-desc">Baca materi dulu, catat poin penting, lalu klasifikasikan ke kategori — bukan sebaliknya.</div>
+      <ul class="method-steps">
+        <li>Pelajari semua detail materi</li>
+        <li>Catat hal-hal penting di sticky notes</li>
+        <li>Klasifikasikan berdasarkan kategori bebas</li>
+      </ul>
+      <div class="method-tip">💡 Cocok buat pemetaan konsep besar seperti sistem koordinasi.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">06</div>
+      <div class="method-icon">📝</div>
+      <div class="method-title">Latsol + Analisis Opsi</div>
+      <div class="method-desc">Jangan cuma milih jawaban. Analisis kenapa opsi lain salah — ini yang bikin paham konsep.</div>
+      <ul class="method-steps">
+        <li>Jawab soal, lalu analisis setiap opsi</li>
+        <li>Catat mana materi yang masih blank</li>
+        <li>Fokus review materi yang sering salah</li>
+      </ul>
+      <div class="method-tip">💡 Cara ini juga bikin nggak gampang kejebak distraktor soal.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">07</div>
+      <div class="method-icon">🎙️</div>
+      <div class="method-title">Feynman + Blurting</div>
+      <div class="method-desc">Feynman: jelaskan konsep seolah ngajarin orang lain. Blurting: catat ulang tanpa lihat buku.</div>
+      <ul class="method-steps">
+        <li>Tutup buku, tulis semua yang kamu ingat</li>
+        <li>Cek celah — itu yang perlu dipelajari ulang</li>
+        <li>Coba jelaskan ke diri sendiri / teman</li>
+      </ul>
+      <div class="method-tip">💡 Combo keduanya = ampuh banget buat hindari blank pas ujian.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">08</div>
+      <div class="method-icon">📖</div>
+      <div class="method-title">Pakai Banyak Referensi</div>
+      <div class="method-desc">Jangan hanya andalkan buku paket. Kombinasikan sumber untuk pemahaman lebih luas.</div>
+      <ul class="method-steps">
+        <li>Jurnal/artikel: validasi info & rasa penasaran</li>
+        <li>E-book: lebih murah, mudah dicari, detail</li>
+        <li>YouTube: visualisasi proses yang susah dibayangkan</li>
+      </ul>
+      <div class="method-tip">💡 Rekomendasi YouTube: Crash Course Biology, Armando HasudunganBio.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const chapters = [
+  {
+    num: "01",
+    title: "Sel & Organel Sel",
+    content: `
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Organel & Fungsinya</h4>
+        <ul>
+          <li><span class="key">Nukleus</span>: pusat kendali sel, menyimpan DNA</li>
+          <li><span class="key">Mitokondria</span>: respirasi seluler, produksi ATP ("dapur energi")</li>
+          <li><span class="key">Ribosom</span>: sintesis protein (bisa bebas / di RE)</li>
+          <li><span class="key">RE Kasar</span>: sintesis & transport protein (ada ribosom)</li>
+          <li><span class="key">RE Halus</span>: sintesis lipid, detoksifikasi</li>
+          <li><span class="key">Badan Golgi</span>: modifikasi, packaging, sekresi protein</li>
+          <li><span class="key">Lisosom</span>: pencernaan intraseluler (enzim hidrolitik)</li>
+          <li><span class="key">Kloroplas</span>: fotosintesis (sel tumbuhan)</li>
+          <li><span class="key">Vakuola</span>: penyimpanan (besar di tumbuhan, kecil di hewan)</li>
+          <li><span class="key">Membran plasma</span>: mengatur keluar-masuk zat (selektif permeabel)</li>
+        </ul>
+      </div>
+      <hr class="divider">
+      <div class="sub-section">
+        <div><span class="tag tag-paham">🔵 Pahami</span></div>
+        <h4>Sel Prokariot vs Eukariot</h4>
+        <ul>
+          <li><span class="highlight">Prokariot</span>: tidak bermembran inti, DNA sirkular, tidak ada organel bermembran (bakteri, archaea)</li>
+          <li><span class="highlight">Eukariot</span>: bermembran inti, DNA linear, punya organel bermembran</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-paham">🔵 Pahami</span></div>
+        <h4>Sel Tumbuhan vs Hewan</h4>
+        <ul>
+          <li>Tumbuhan: <span class="concept">dinding sel</span>, kloroplas, vakuola besar, tidak ada sentriol</li>
+          <li>Hewan: <span class="concept">sentriol</span>, lisosom banyak, tidak ada dinding sel & kloroplas</li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    num: "02",
+    title: "Transpor Membran",
+    content: `
+      <div class="sub-section">
+        <div><span class="tag tag-paham">🔵 Pahami</span></div>
+        <h4>Transpor Pasif (tanpa energi)</h4>
+        <ul>
+          <li><span class="key">Difusi</span>: perpindahan zat dari konsentrasi tinggi → rendah</li>
+          <li><span class="key">Osmosis</span>: difusi air melalui membran semipermeabel</li>
+          <li><span class="key">Difusi Terfasilitasi</span>: dibantu protein kanal/carrier, masih ikut gradien</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-paham">🔵 Pahami</span></div>
+        <h4>Transpor Aktif (butuh ATP)</h4>
+        <ul>
+          <li><span class="key">Pompa Na⁺-K⁺</span>: 3 Na⁺ keluar, 2 K⁺ masuk — penting untuk potensial listrik sel saraf</li>
+          <li><span class="key">Endositosis</span>: sel "menelan" zat dari luar (fagositosis, pinositosis)</li>
+          <li><span class="key">Eksositosis</span>: sel mengeluarkan zat lewat vesikel</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Istilah Penting Osmosis</h4>
+        <ul>
+          <li><span class="key">Hipotonik</span>: larutan lebih encer dari sel → sel membengkak (turgid/lisis)</li>
+          <li><span class="key">Hipertonik</span>: larutan lebih pekat dari sel → sel mengkerut (plasmolisis)</li>
+          <li><span class="key">Isotonik</span>: konsentrasi sama → tidak terjadi perpindahan neto</li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    num: "03",
+    title: "Jaringan Tumbuhan",
+    content: `
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Jenis Jaringan Tumbuhan</h4>
+        <ul>
+          <li><span class="key">Meristem</span>: jaringan aktif membelah (apikal, lateral, interkalar)</li>
+          <li><span class="key">Epidermis</span>: pelindung, lapisan terluar</li>
+          <li><span class="key">Parenkim</span>: jaringan dasar, fungsi beragam (fotosintesis, cadangan makanan)</li>
+          <li><span class="key">Kolenkim</span>: penunjang pada organ muda, dinding tidak merata</li>
+          <li><span class="key">Sklerenkim</span>: penunjang organ dewasa (serabut & sklereid), dinding tebal berlignin</li>
+          <li><span class="key">Xilem</span>: transpor air & mineral (akar → daun)</li>
+          <li><span class="key">Floem</span>: transpor hasil fotosintesis (source → sink)</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-paham">🔵 Pahami</span></div>
+        <h4>Struktur Daun (Pahami Alur)</h4>
+        <ul>
+          <li>Epidermis atas → Mesofil (palisade + spons) → Epidermis bawah + stomata</li>
+          <li>Palisade: sel rapat, banyak kloroplas → utama fotosintesis</li>
+          <li>Spons: sel renggang, banyak ruang udara → pertukaran gas</li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    num: "04",
+    title: "Jaringan Hewan",
+    content: `
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>4 Jenis Jaringan Dasar Hewan</h4>
+        <ul>
+          <li><span class="key">Epitel</span>: melapisi permukaan organ dan rongga tubuh</li>
+          <li><span class="key">Ikat</span>: menghubungkan dan menyokong (tulang, darah, lemak, kartilago)</li>
+          <li><span class="key">Otot</span>: kontraksi dan gerak (polos, lurik, jantung)</li>
+          <li><span class="key">Saraf</span>: konduksi impuls listrik</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Perbandingan Otot</h4>
+        <ul>
+          <li><span class="key">Otot lurik</span>: inti banyak di tepi, bergaris, sadar, cepat lelah</li>
+          <li><span class="key">Otot polos</span>: inti 1 di tengah, tidak bergaris, tidak sadar, lambat</li>
+          <li><span class="key">Otot jantung</span>: inti 1 di tengah, bergaris, tidak sadar, memiliki diskus interkalaris</li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    num: "05",
+    title: "Sistem Gerak",
+    content: `
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Rangka (Hafal Jumlah & Lokasi)</h4>
+        <ul>
+          <li>Total tulang manusia dewasa: <span class="key">206 tulang</span></li>
+          <li>Tulang aksial: tengkorak, tulang belakang, tulang dada, tulang rusuk</li>
+          <li>Tulang apendikular: anggota gerak atas dan bawah, gelang bahu, gelang panggul</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Jenis Sendi</h4>
+        <ul>
+          <li><span class="key">Sinartrosis</span>: tidak bisa bergerak (tengkorak)</li>
+          <li><span class="key">Amfiartrosis</span>: gerak terbatas (tulang belakang)</li>
+          <li><span class="key">Diartrosis</span>: gerak bebas (engsel, peluru, putar, pelana, kondiloid, luncur)</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-paham">🔵 Pahami</span></div>
+        <h4>Mekanisme Kontraksi Otot</h4>
+        <ul>
+          <li>Teori Sliding Filament: aktin & miosin saling meluncur</li>
+          <li>ATP + Ca²⁺ diperlukan untuk kontraksi</li>
+          <li>Antagonis otot: <span class="concept">fleksor–ekstensor</span>, <span class="concept">abduktor–adduktor</span>, <span class="concept">pronator–supinator</span></li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    num: "06",
+    title: "Sistem Sirkulasi",
+    content: `
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Komponen Darah</h4>
+        <ul>
+          <li><span class="key">Eritrosit</span>: membawa O₂ (hemoglobin), tidak berinti, cakram bikonkaf, 4-5 juta/mm³</li>
+          <li><span class="key">Leukosit</span>: sistem imun, 5.000-10.000/mm³ (neutrofil, eosinofil, basofil, monosit, limfosit)</li>
+          <li><span class="key">Trombosit</span>: pembekuan darah, 200.000-400.000/mm³</li>
+          <li><span class="key">Plasma darah</span>: 55% dari darah, mengangkut nutrisi, hormon, CO₂</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-paham">🔵 Pahami</span></div>
+        <h4>Alur Peredaran Darah Ganda</h4>
+        <ul>
+          <li><span class="concept">Sirkulasi pulmonal</span>: jantung kanan → paru → jantung kiri (darah miskin O₂ → kaya O₂)</li>
+          <li><span class="concept">Sirkulasi sistemik</span>: jantung kiri → seluruh tubuh → jantung kanan</li>
+          <li>Urutan: Ventrikel kiri → Aorta → Kapiler tubuh → Vena kava → Atrium kanan → Ventrikel kanan → Arteri pulmonalis → Paru → Vena pulmonalis → Atrium kiri</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Golongan Darah ABO & Rhesus</h4>
+        <ul>
+          <li>A: antigen A, antibodi β</li>
+          <li>B: antigen B, antibodi α</li>
+          <li>AB: antigen A+B, tidak ada antibodi (donor universal spesifik)</li>
+          <li>O: tidak ada antigen, antibodi α+β (donor universal)</li>
+          <li>Rh+: ada antigen Rh | Rh-: tidak ada antigen Rh</li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    num: "07",
+    title: "Sistem Pernapasan",
+    content: `
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Organ & Fungsinya</h4>
+        <ul>
+          <li><span class="key">Rongga hidung</span>: filter, hangatkan, lembabkan udara</li>
+          <li><span class="key">Faring</span>: persimpangan saluran napas & makan</li>
+          <li><span class="key">Laring</span>: produksi suara, ada epiglotis</li>
+          <li><span class="key">Trakea</span>: saluran udara, cincin kartilago C</li>
+          <li><span class="key">Bronkus</span>: percabangan ke paru kiri & kanan</li>
+          <li><span class="key">Bronkiolus</span>: percabangan lebih kecil</li>
+          <li><span class="key">Alveolus</span>: tempat pertukaran gas O₂ ↔ CO₂</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-paham">🔵 Pahami</span></div>
+        <h4>Mekanisme Pernapasan</h4>
+        <ul>
+          <li><span class="concept">Inspirasi</span>: diafragma kontraksi (turun), tulang rusuk naik → volume paru ↑ → tekanan ↓ → udara masuk</li>
+          <li><span class="concept">Ekspirasi</span>: diafragma relaksasi (naik), tulang rusuk turun → volume paru ↓ → tekanan ↑ → udara keluar</li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    num: "08",
+    title: "Sistem Pencernaan",
+    content: `
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Enzim Pencernaan</h4>
+        <ul>
+          <li><span class="key">Amilase saliva</span>: mulut, memecah amilum → maltosa</li>
+          <li><span class="key">Pepsin</span>: lambung, memecah protein → pepton (aktif di pH asam)</li>
+          <li><span class="key">HCl lambung</span>: membunuh kuman, mengaktifkan pepsinogen</li>
+          <li><span class="key">Amilase pankreas</span>: usus halus, melanjutkan pencernaan amilum</li>
+          <li><span class="key">Lipase pankreas</span>: memecah lemak → gliserol + asam lemak</li>
+          <li><span class="key">Tripsin</span>: pankreas, memecah protein → asam amino</li>
+          <li><span class="key">Sukrase, maltase, laktase</span>: memecah disakarida → monosakarida</li>
+          <li><span class="key">Empedu</span>: hati, mengemulsikan lemak (bukan enzim)</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-paham">🔵 Pahami</span></div>
+        <h4>Alur Pencernaan</h4>
+        <ul>
+          <li>Mulut → Esofagus → Lambung → Usus halus (duodenum → jejenum → ileum) → Usus besar → Rektum → Anus</li>
+          <li>Absorpsi nutrisi: utama di <span class="concept">usus halus</span> (vili & mikrovili memperluas permukaan)</li>
+          <li>Absorpsi air: utama di <span class="concept">usus besar</span></li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    num: "09",
+    title: "Sistem Ekskresi",
+    content: `
+      <div class="sub-section">
+        <div><span class="tag tag-paham">🔵 Pahami</span></div>
+        <h4>Proses Pembentukan Urin (3 Tahap)</h4>
+        <ul>
+          <li><span class="key">Filtrasi</span>: di glomerulus → menghasilkan filtrat glomerulus (urin primer)</li>
+          <li><span class="key">Reabsorpsi</span>: di tubulus → glukosa, air, asam amino diserap kembali → urin sekunder</li>
+          <li><span class="key">Augmentasi</span>: di tubulus distal & kolektivus → zat sisa ditambahkan → urin sesungguhnya</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Organ Ekskresi & Zat yang Dibuang</h4>
+        <ul>
+          <li><span class="key">Ginjal</span>: urea, air, garam mineral, zat toksik</li>
+          <li><span class="key">Hati</span>: bilirubin (perombakan eritrosit), amonia → urea</li>
+          <li><span class="key">Kulit</span>: keringat (air, garam, urea sedikit)</li>
+          <li><span class="key">Paru-paru</span>: CO₂ dan uap air</li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    num: "10",
+    title: "Sistem Saraf",
+    content: `
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Struktur Neuron</h4>
+        <ul>
+          <li><span class="key">Dendrit</span>: menerima impuls masuk</li>
+          <li><span class="key">Badan sel (soma)</span>: inti sel, pusat metabolisme</li>
+          <li><span class="key">Akson</span>: meneruskan impuls keluar</li>
+          <li><span class="key">Selubung mielin</span>: insulasi listrik, mempercepat hantaran</li>
+          <li><span class="key">Nodus Ranvier</span>: celah tanpa mielin, impuls "melompat"</li>
+          <li><span class="key">Sinapsis</span>: celah antarneuron, transmisi lewat neurotransmiter</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-paham">🔵 Pahami</span></div>
+        <h4>Gerak Refleks vs Gerak Biasa</h4>
+        <ul>
+          <li><span class="concept">Gerak biasa</span>: reseptor → saraf sensorik → otak → saraf motorik → efektor</li>
+          <li><span class="concept">Gerak refleks</span>: reseptor → saraf sensorik → sumsum tulang belakang → saraf motorik → efektor (tanpa otak)</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Neurotransmiter Penting</h4>
+        <ul>
+          <li><span class="key">Asetilkolin</span>: neuromuskular junction, sistem parasimpatik</li>
+          <li><span class="key">Dopamin</span>: reward, motivasi, kontrol motorik</li>
+          <li><span class="key">Serotonin</span>: mood, tidur, nafsu makan</li>
+          <li><span class="key">GABA</span>: inhibisi (menurunkan aktivitas saraf)</li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    num: "11",
+    title: "Sistem Endokrin",
+    content: `
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Kelenjar & Hormon Utama</h4>
+        <ul>
+          <li><span class="key">Hipofisis anterior</span>: GH, TSH, ACTH, FSH, LH, prolaktin</li>
+          <li><span class="key">Hipofisis posterior</span>: ADH (antidiuretik), oksitosin</li>
+          <li><span class="key">Tiroid</span>: tiroksin (T3/T4) → metabolisme; kalsitonin → turunkan Ca²⁺</li>
+          <li><span class="key">Paratiroid</span>: PTH → naikkan Ca²⁺</li>
+          <li><span class="key">Adrenal korteks</span>: kortisol (stres), aldosteron (Na⁺-K⁺)</li>
+          <li><span class="key">Adrenal medula</span>: adrenalin & noradrenalin (fight/flight)</li>
+          <li><span class="key">Pankreas</span>: insulin (turunkan gula darah), glukagon (naikkan gula darah)</li>
+          <li><span class="key">Gonad</span>: estrogen & progesteron (betina), testosteron (jantan)</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-paham">🔵 Pahami</span></div>
+        <h4>Mekanisme Umpan Balik (Feedback)</h4>
+        <ul>
+          <li><span class="concept">Umpan balik negatif</span>: hormon tinggi → sinyal ke kelenjar untuk berhenti produksi (paling umum)</li>
+          <li><span class="concept">Umpan balik positif</span>: hormon merangsang lebih banyak produksi diri sendiri (contoh: oksitosin saat melahirkan)</li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    num: "12",
+    title: "Sistem Reproduksi",
+    content: `
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Organ Reproduksi Pria</h4>
+        <ul>
+          <li><span class="key">Testis</span>: produksi sperma & testosteron</li>
+          <li><span class="key">Epididimis</span>: pematangan & penyimpanan sperma</li>
+          <li><span class="key">Vas deferens</span>: saluran sperma dari epididimis ke uretra</li>
+          <li><span class="key">Vesikula seminalis</span>: cairan fruktosa untuk sperma</li>
+          <li><span class="key">Kelenjar prostat</span>: cairan basa untuk menetralkan keasaman vagina</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-paham">🔵 Pahami</span></div>
+        <h4>Siklus Menstruasi (28 hari)</h4>
+        <ul>
+          <li>Fase menstruasi (hari 1-5): peluruhan endometrium</li>
+          <li>Fase folikuler (hari 1-13): FSH merangsang folikel, estrogen naik</li>
+          <li>Ovulasi (hari 14): LH surge → sel telur dilepas</li>
+          <li>Fase luteal (hari 15-28): korpus luteum → progesteron → siapkan endometrium</li>
+          <li>Jika tidak ada pembuahan: progesteron turun → menstruasi</li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    num: "13",
+    title: "Sistem Imun",
+    content: `
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Lini Pertahanan Tubuh</h4>
+        <ul>
+          <li><span class="key">Lini 1 (non-spesifik fisik)</span>: kulit, membran mukosa, rambut hidung, silia</li>
+          <li><span class="key">Lini 2 (non-spesifik kimiawi)</span>: fagositosis, inflamasi, demam, interferon, komplemen</li>
+          <li><span class="key">Lini 3 (spesifik)</span>: limfosit B (antibodi / imunitas humoral) & limfosit T (imunitas seluler)</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-paham">🔵 Pahami</span></div>
+        <h4>Imunitas Spesifik</h4>
+        <ul>
+          <li><span class="concept">Sel B</span>: aktivasi → sel plasma (produksi antibodi) + sel memori</li>
+          <li><span class="concept">Sel T helper</span>: koordinasi respons imun, mengaktifkan sel B & T sitotoksik</li>
+          <li><span class="concept">Sel T sitotoksik</span>: membunuh sel yang terinfeksi (via perforin)</li>
+          <li><span class="concept">Sel T regulator</span>: mencegah autoimunitas</li>
+          <li><span class="concept">Memori imunologi</span>: respons lebih cepat & kuat pada paparan kedua</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div><span class="tag tag-hafal">⚡ Hafal</span></div>
+        <h4>Vaksin & Imunitas</h4>
+        <ul>
+          <li><span class="key">Imunitas aktif alami</span>: infeksi langsung</li>
+          <li><span class="key">Imunitas aktif buatan</span>: vaksinasi</li>
+          <li><span class="key">Imunitas pasif alami</span>: antibodi dari ibu (ASI, plasenta)</li>
+          <li><span class="key">Imunitas pasif buatan</span>: injeksi serum/antibodi</li>
+        </ul>
+      </div>
+    `
+  }
+];
+
+// ===================== FLASHCARDS =====================
+const allFlashcards = {
+  sel: [
+    { q: "Apa fungsi mitokondria?", a: "<strong>Respirasi seluler</strong> — menghasilkan ATP dari glukosa. Dijuluki 'powerhouse of the cell'." },
+    { q: "Apa perbedaan sel prokariot dan eukariot?", a: "<strong>Prokariot</strong>: tidak punya membran inti, DNA sirkular. <strong>Eukariot</strong>: punya membran inti, DNA linear + organel bermembran." },
+    { q: "Organel apa yang hanya ada di sel tumbuhan?", a: "<strong>Dinding sel, kloroplas, vakuola sentral besar</strong>. Sel hewan tidak memiliki ketiganya." },
+    { q: "Apa fungsi Badan Golgi?", a: "<strong>Modifikasi, packaging, dan sekresi</strong> protein. Seperti 'kantor pos' sel — menerima, proses, kirim." },
+    { q: "Apa perbedaan RE kasar dan RE halus?", a: "<strong>RE Kasar</strong>: ada ribosom, sintesis protein. <strong>RE Halus</strong>: tidak ada ribosom, sintesis lipid & detoksifikasi." },
+  ],
+  transpor: [
+    { q: "Apa bedanya difusi biasa dan difusi terfasilitasi?", a: "<strong>Difusi biasa</strong>: langsung melewati membran. <strong>Difusi terfasilitasi</strong>: dibantu protein kanal/carrier — keduanya tanpa energi, ikut gradien." },
+    { q: "Apa yang terjadi pada sel hewan yang dimasukkan ke larutan hipertonik?", a: "Sel <strong>mengkerut (krenasi)</strong> karena air keluar dari sel menuju lingkungan yang lebih pekat." },
+    { q: "Apa perbedaan plasmolisis dan turgid?", a: "<strong>Plasmolisis</strong>: sel tumbuhan di larutan hipertonik → membran lepas dari dinding. <strong>Turgid</strong>: sel di larutan hipotonik → sel membusung, dinding menahan." },
+    { q: "Pompa Na⁺-K⁺ memindahkan berapa ion per siklus?", a: "<strong>3 Na⁺ keluar</strong>, <strong>2 K⁺ masuk</strong>. Butuh 1 ATP per siklus. Penting untuk potensial membran sel saraf." },
+  ],
+  jaringan: [
+    { q: "Apa perbedaan kolenkim dan sklerenkim?", a: "<strong>Kolenkim</strong>: penunjang organ muda, dinding tidak merata, masih hidup. <strong>Sklerenkim</strong>: penunjang organ dewasa, dinding berlignin, sel mati." },
+    { q: "Apa fungsi xilem dan floem?", a: "<strong>Xilem</strong>: transpor air & mineral dari akar ke atas. <strong>Floem</strong>: transpor hasil fotosintesis ke seluruh tubuh tumbuhan." },
+    { q: "Di mana utama fotosintesis terjadi pada daun?", a: "<strong>Mesofil palisade</strong> — sel rapat, banyak kloroplas, terletak tepat di bawah epidermis atas." },
+  ],
+  jaringan_hewan: [
+    { q: "Sebutkan 3 jenis otot dan sifatnya!", a: "<strong>Lurik</strong>: sadar, cepat lelah, inti banyak di tepi. <strong>Polos</strong>: tidak sadar, lambat, inti 1 di tengah. <strong>Jantung</strong>: tidak sadar, tidak lelah, ada diskus interkalaris." },
+    { q: "Apa yang membedakan jaringan epitel dari jaringan ikat?", a: "<strong>Epitel</strong>: melapisi permukaan, rapat, banyak sel, sedikit matriks. <strong>Ikat</strong>: penyokong, banyak matriks ekstraseluler." },
+  ],
+  gerak: [
+    { q: "Apa teori yang menjelaskan kontraksi otot?", a: "<strong>Teori Sliding Filament</strong>: filamen aktin meluncur di antara miosin menggunakan energi ATP + ion Ca²⁺." },
+    { q: "Apa perbedaan sinartrosis, amfiartrosis, diartrosis?", a: "<strong>Sinartrosis</strong>: tidak bisa bergerak (tengkorak). <strong>Amfiartrosis</strong>: terbatas (tulang belakang). <strong>Diartrosis</strong>: bebas (lutut, bahu)." },
+    { q: "Berapa jumlah tulang manusia dewasa?", a: "<strong>206 tulang</strong>. Bayi punya lebih banyak (~270) karena beberapa belum berfusi." },
+  ],
+  sirkulasi: [
+    { q: "Apa bedanya arteri, vena, dan kapiler?", a: "<strong>Arteri</strong>: dari jantung, dinding tebal, tekanan tinggi. <strong>Vena</strong>: ke jantung, ada katup, tekanan rendah. <strong>Kapiler</strong>: pertukaran zat, dinding selapis sel." },
+    { q: "Golongan darah mana yang donor universal?", a: "<strong>Golongan O</strong> (donor universal) karena tidak punya antigen A maupun B. <strong>AB</strong> adalah resipien universal." },
+    { q: "Apa fungsi sel darah merah, putih, dan trombosit?", a: "<strong>Eritrosit</strong>: angkut O₂ (via hemoglobin). <strong>Leukosit</strong>: pertahanan imun. <strong>Trombosit</strong>: pembekuan darah." },
+    { q: "Urutan aliran darah dari ventrikel kiri?", a: "Ventrikel kiri → <strong>Aorta</strong> → Kapiler tubuh → Vena kava → Atrium kanan → Ventrikel kanan → Arteri pulmonalis → Paru → Vena pulmonalis → Atrium kiri." },
+  ],
+  pernapasan: [
+    { q: "Apa yang terjadi saat inspirasi?", a: "<strong>Diafragma kontraksi (turun)</strong>, tulang rusuk naik → volume rongga dada ↑ → tekanan ↓ → udara masuk ke paru." },
+    { q: "Di mana terjadi pertukaran gas O₂ dan CO₂?", a: "Di <strong>alveolus</strong> — kantung udara kecil di paru, berdinding sangat tipis dan dikelilingi kapiler darah." },
+    { q: "Apa fungsi epiglotis?", a: "Menutup <strong>saluran pernapasan (laring)</strong> saat menelan makanan agar makanan tidak masuk ke trakea." },
+  ],
+  pencernaan: [
+    { q: "Enzim apa yang memecah protein di lambung?", a: "<strong>Pepsin</strong> — aktif dalam suasana asam (pH 2). Diaktifkan dari pepsinogen oleh HCl." },
+    { q: "Apa perbedaan pencernaan mekanik dan kimiawi?", a: "<strong>Mekanik</strong>: fisik (mengunyah, peristaltik). <strong>Kimiawi</strong>: enzim memecah molekul besar jadi kecil." },
+    { q: "Di mana utama absorpsi nutrisi terjadi?", a: "Di <strong>usus halus</strong> (vili & mikrovili memperluas permukaan absorpsi). Air diserap di usus besar." },
+    { q: "Apa fungsi empedu?", a: "Mengemulsikan lemak — memecah gumpalan lemak jadi butiran kecil agar mudah dicerna lipase. Bukan enzim!" },
+  ],
+  ekskresi: [
+    { q: "Sebutkan 3 tahap pembentukan urin!", a: "<strong>1. Filtrasi</strong> (glomerulus) → <strong>2. Reabsorpsi</strong> (tubulus) → <strong>3. Augmentasi</strong> (tubulus distal). Hasil akhir: urin." },
+    { q: "Apa perbedaan sekresi dan ekskresi?", a: "<strong>Ekskresi</strong>: pembuangan sisa metabolisme (urin, keringat, CO₂). <strong>Sekresi</strong>: pengeluaran zat yang berguna (enzim, hormon)." },
+    { q: "Organ ekskresi apa yang membuang bilirubin?", a: "<strong>Hati</strong> mengubah hemoglobin eritrosit tua menjadi bilirubin, yang dikeluarkan lewat empedu ke usus." },
+  ],
+  saraf: [
+    { q: "Apa perbedaan gerak refleks dan gerak biasa?", a: "<strong>Refleks</strong>: tidak melalui otak — sumsum tulang belakang langsung → lebih cepat. <strong>Biasa</strong>: melalui otak (sadar)." },
+    { q: "Apa fungsi selubung mielin?", a: "Insulasi akson → <strong>mempercepat hantaran impuls</strong> melalui konduksi saltatori (melompat antar nodus Ranvier)." },
+    { q: "Neurotransmiter apa yang berhubungan dengan mood dan kebahagiaan?", a: "<strong>Serotonin</strong> (mood, tidur) dan <strong>dopamin</strong> (reward, motivasi). Kekurangan keduanya dikaitkan dengan depresi." },
+  ],
+  hormon: [
+    { q: "Hormon apa yang mengatur gula darah dan dari mana asalnya?", a: "<strong>Insulin</strong> (turunkan gula darah) dan <strong>glukagon</strong> (naikkan gula darah) — keduanya dari pankreas (pulau Langerhans)." },
+    { q: "Apa fungsi hormon ADH?", a: "ADH (Anti-Diuretic Hormone) dari hipofisis posterior: <strong>meningkatkan reabsorpsi air</strong> di ginjal → urin lebih sedikit & pekat." },
+    { q: "Apa yang dimaksud umpan balik negatif dalam sistem hormon?", a: "Saat kadar hormon tinggi, sinyal dikirim ke kelenjar untuk <strong>menghentikan produksi</strong>. Menjaga homeostasis." },
+    { q: "Hormon apa yang diproduksi adrenal medula saat stres?", a: "<strong>Adrenalin (epinefrin)</strong> & noradrenalin — memicu respons fight-or-flight: jantung cepat, pupil melebar, otot siap." },
+  ],
+  reproduksi: [
+    { q: "Pada hari keberapa ovulasi terjadi dalam siklus 28 hari?", a: "Hari <strong>ke-14</strong>, dipicu oleh lonjakan hormon LH dari hipofisis anterior." },
+    { q: "Apa fungsi FSH dan LH dalam reproduksi wanita?", a: "<strong>FSH</strong>: merangsang pertumbuhan folikel + estrogen. <strong>LH</strong>: memicu ovulasi + membentuk korpus luteum." },
+    { q: "Apa yang terjadi jika sel telur tidak dibuahi setelah ovulasi?", a: "Korpus luteum degenerasi → progesteron & estrogen turun → <strong>endometrium luruh = menstruasi</strong>." },
+  ],
+  imun: [
+    { q: "Apa perbedaan imunitas humoral dan seluler?", a: "<strong>Humoral</strong>: dijalankan sel B → antibodi (melawan antigen di luar sel). <strong>Seluler</strong>: dijalankan sel T sitotoksik → membunuh sel terinfeksi." },
+    { q: "Sebutkan 3 lini pertahanan tubuh!", a: "<strong>1. Fisik</strong>: kulit, mukosa. <strong>2. Non-spesifik internal</strong>: fagositosis, inflamasi, demam. <strong>3. Spesifik</strong>: limfosit B & T." },
+    { q: "Apa bedanya imunitas aktif dan pasif?", a: "<strong>Aktif</strong>: tubuh sendiri yang buat antibodi (infeksi / vaksin). <strong>Pasif</strong>: antibodi dari luar (ASI ibu / serum injeksi)." },
+    { q: "Mengapa vaksin bisa melindungi kita?", a: "Vaksin memperkenalkan antigen → tubuh buat <strong>sel memori</strong> → saat terpapar patogen asli, respons lebih cepat & kuat." },
+  ],
+};
+
+function getAllCards() {
+  let all = [];
+  Object.values(allFlashcards).forEach(arr => all = all.concat(arr));
+  return all;
+}
+
+let currentCards = [];
+let currentCardIdx = 0;
+
+function loadFlashcards() {
+  const val = document.getElementById('fcSelect').value;
+  currentCards = val === 'all' ? getAllCards() : (allFlashcards[val] || []);
+  currentCardIdx = 0;
+  updateCard();
+}
+
+function updateCard() {
+  if (!currentCards.length) return;
+  const card = currentCards[currentCardIdx];
+  document.getElementById('fcQ').textContent = card.q;
+  document.getElementById('fcA').innerHTML = card.a;
+  document.getElementById('fcCard').classList.remove('flipped');
+  document.getElementById('fcCounter').textContent = `${currentCardIdx + 1} / ${currentCards.length}`;
+  // Fix height
+  document.getElementById('fcSpacer').style.height = '240px';
+}
+
+function flipCard() {
+  document.getElementById('fcCard').classList.toggle('flipped');
+}
+function nextCard() {
+  currentCardIdx = (currentCardIdx + 1) % currentCards.length;
+  updateCard();
+}
+function prevCard() {
+  currentCardIdx = (currentCardIdx - 1 + currentCards.length) % currentCards.length;
+  updateCard();
+}
+
+// ===================== QUIZ DATA =====================
+const quizTopics = [
+  { id: 'sel', label: 'Sel & Organel' },
+  { id: 'transpor', label: 'Transpor Membran' },
+  { id: 'jaringan', label: 'Jaringan Tumbuhan' },
+  { id: 'jaringan_hewan', label: 'Jaringan Hewan' },
+  { id: 'gerak', label: 'Sistem Gerak' },
+  { id: 'sirkulasi', label: 'Sistem Sirkulasi' },
+  { id: 'pernapasan', label: 'Sistem Pernapasan' },
+  { id: 'pencernaan', label: 'Sistem Pencernaan' },
+  { id: 'ekskresi', label: 'Sistem Ekskresi' },
+  { id: 'saraf', label: 'Sistem Saraf' },
+  { id: 'hormon', label: 'Sistem Endokrin' },
+  { id: 'reproduksi', label: 'Reproduksi' },
+  { id: 'imun', label: 'Sistem Imun' },
+];
+
+const allQuestions = {
+  sel: [
+    { q: "Organel yang berfungsi sebagai pusat respirasi seluler dan menghasilkan ATP adalah...", options: ["Ribosom", "Mitokondria", "Kloroplas", "Lisosom"], answer: 1, ex: "Mitokondria adalah organel tempat berlangsungnya respirasi aerob. Menghasilkan ATP melalui siklus Krebs dan rantai transpor elektron di membran dalam mitokondria." },
+    { q: "Perbedaan sel prokariot dan eukariot yang paling mendasar adalah...", options: ["Ukuran sel", "Ada tidaknya membran inti (nukleus)", "Kemampuan fotosintesis", "Jumlah kromosom"], answer: 1, ex: "Prokariot tidak memiliki membran inti — DNA berada di nukleoid. Eukariot memiliki membran inti yang memisahkan DNA dari sitoplasma." },
+    { q: "Organel yang hanya ditemukan pada sel tumbuhan adalah...", options: ["Mitokondria, ribosom, vakuola", "Dinding sel, kloroplas, vakuola sentral besar", "Sentriol, lisosom, badan Golgi", "Nukleus, RE, ribosom"], answer: 1, ex: "Sel tumbuhan memiliki dinding sel (selulosa), kloroplas untuk fotosintesis, dan vakuola sentral besar. Sel hewan tidak memiliki ketiganya." },
+    { q: "Organel yang berfungsi memodifikasi dan mengemas protein sebelum disekresikan adalah...", options: ["RE kasar", "Badan Golgi", "Lisosom", "Vakuola"], answer: 1, ex: "Badan Golgi = 'kantor pos' sel. Protein dari RE kasar dikirim ke badan Golgi untuk dimodifikasi (glikosilasi, dll) lalu dikemas dalam vesikel dan dikirim ke tujuan." },
+    { q: "Lisosom berperan dalam...", options: ["Sintesis protein", "Pencernaan intraseluler menggunakan enzim hidrolitik", "Produksi energi", "Transpor protein ke membran"], answer: 1, ex: "Lisosom mengandung enzim hidrolitik yang bekerja optimal di pH asam. Fungsinya mencerna organel rusak (autofagi) dan materi asing yang masuk sel." },
+  ],
+  transpor: [
+    { q: "Osmosis adalah perpindahan...", options: ["Zat terlarut dari konsentrasi tinggi ke rendah", "Air melalui membran semipermeabel dari larutan hipotonik ke hipertonik", "Zat dengan bantuan protein tanpa energi", "Zat melawan gradien konsentrasi"], answer: 1, ex: "Osmosis = difusi air. Air berpindah dari larutan ENCER (hipotonik/konsentrasi air tinggi) menuju larutan PEKAT (hipertonik) melalui membran semipermeabel." },
+    { q: "Sel tumbuhan yang dimasukkan ke larutan sangat pekat akan mengalami...", options: ["Turgid", "Hemolisis", "Plasmolisis", "Krenasi"], answer: 2, ex: "Plasmolisis: air keluar dari vakuola → vakuola mengecil → membran plasma terlepas dari dinding sel. Berbeda dengan krenasi yang terjadi di sel hewan." },
+    { q: "Pompa Na⁺-K⁺ membutuhkan energi karena...", options: ["Ion bergerak searah gradien konsentrasi", "Ion bergerak melawan gradien konsentrasi", "Ion terlalu besar untuk melewati membran", "Proses ini terjadi sangat cepat"], answer: 1, ex: "Transpor aktif seperti pompa Na⁺-K⁺ memindahkan ion MELAWAN gradien (dari konsentrasi rendah ke tinggi) → butuh energi ATP." },
+    { q: "Difusi terfasilitasi berbeda dari difusi biasa karena...", options: ["Membutuhkan energi ATP", "Dapat melawan gradien konsentrasi", "Dibantu protein kanal atau carrier", "Hanya untuk molekul besar"], answer: 2, ex: "Difusi terfasilitasi menggunakan protein kanal/carrier untuk membantu molekul polar atau ion melewati membran — tetap TANPA energi dan SEARAH gradien." },
+  ],
+  jaringan: [
+    { q: "Jaringan yang aktif membelah dan bertanggung jawab atas pertumbuhan tumbuhan adalah...", options: ["Parenkim", "Sklerenkim", "Meristem", "Epidermis"], answer: 2, ex: "Jaringan meristem terdiri dari sel-sel yang terus membelah (mitosis). Meristem apikal = pertumbuhan memanjang; meristem lateral = pertumbuhan membesar (kambium)." },
+    { q: "Fungsi utama jaringan xilem adalah...", options: ["Mengangkut hasil fotosintesis dari daun ke seluruh tubuh", "Mengangkut air dan mineral dari akar ke daun", "Memperkuat batang tumbuhan", "Melakukan pertukaran gas"], answer: 1, ex: "Xilem mengangkut air + mineral secara satu arah (akar→daun) melalui pembuluh yang tersusun dari sel mati (trakeid & elemen pembuluh)." },
+    { q: "Perbedaan sel palisade dan sel spons pada mesofil daun adalah...", options: ["Palisade di bawah, spons di atas", "Palisade rapat & banyak kloroplas; spons renggang & banyak ruang udara", "Palisade untuk transpirasi; spons untuk fotosintesis", "Keduanya identik"], answer: 1, ex: "Palisade: sel silindris rapat, kloroplas banyak → pusat fotosintesis. Spons: sel tidak beraturan, ruang udara luas → pertukaran gas CO₂/O₂." },
+  ],
+  jaringan_hewan: [
+    { q: "Otot yang bekerja secara tidak sadar dan memiliki satu inti di tengah sel adalah...", options: ["Otot lurik", "Otot polos dan otot jantung", "Otot jantung saja", "Otot rangka"], answer: 1, ex: "Otot polos (organ visceral) dan otot jantung keduanya bekerja tidak sadar dan memiliki inti tunggal di tengah. Bedanya: jantung memiliki diskus interkalaris dan bersifat lurik." },
+    { q: "Jaringan ikat yang memiliki matriks cair dan berperan dalam imunitas adalah...", options: ["Tulang rawan", "Jaringan lemak", "Darah", "Jaringan fibrosa"], answer: 2, ex: "Darah = jaringan ikat dengan matriks cair (plasma). Mengandung eritrosit, leukosit (imunitas), dan trombosit (pembekuan darah)." },
+  ],
+  gerak: [
+    { q: "Pada mekanisme kontraksi otot (sliding filament), yang saling meluncur adalah...", options: ["Miosin memanjang mendekati aktin", "Filamen aktin meluncur di antara filamen miosin", "Miosin dan aktin keduanya memendek", "Sarkomer bertambah panjang"], answer: 1, ex: "Teori sliding filament: filamen aktin meluncur ke dalam di antara miosin → sarkomer memendek → otot berkontraksi. Miosin dan aktin sendiri tidak memendek." },
+    { q: "Sendi yang memungkinkan gerakan ke segala arah adalah sendi...", options: ["Engsel", "Peluru", "Putar", "Pelana"], answer: 1, ex: "Sendi peluru (ball and socket) memungkinkan gerak ke segala arah — fleksi, ekstensi, abduksi, adduksi, rotasi. Contoh: sendi bahu dan pinggul." },
+    { q: "Gerak antagonis fleksor-ekstensor adalah gerakan...", options: ["Memutar ke dalam dan keluar", "Membengkokkan dan meluruskan sendi", "Menjauh dan mendekati sumbu tubuh", "Bergerak ke depan dan belakang"], answer: 1, ex: "Fleksor = membengkokkan sendi. Ekstensor = meluruskan. Contoh: biseps (fleksor) vs triseps (ekstensor) pada lengan atas." },
+  ],
+  sirkulasi: [
+    { q: "Sirkulasi pulmonal membawa darah dari...", options: ["Jantung kiri ke seluruh tubuh", "Jantung kanan ke paru-paru dan kembali ke jantung kiri", "Jantung ke otak", "Aorta ke kapiler"], answer: 1, ex: "Pulmonal: ventrikel kanan → arteri pulmonalis → paru (oksigenasi) → vena pulmonalis → atrium kiri. Darah miskin O₂ menjadi kaya O₂." },
+    { q: "Seseorang dengan golongan darah AB memiliki...", options: ["Antigen A+B, tidak ada antibodi", "Tidak ada antigen, antibodi α+β", "Antigen A, antibodi β", "Antigen B, antibodi α"], answer: 0, ex: "Golongan darah AB: punya antigen A dan B, tidak punya antibodi (sehingga tidak menolak darah golongan apapun = resipien universal)." },
+    { q: "Bagian darah yang paling berperan dalam pembekuan darah adalah...", options: ["Eritrosit", "Leukosit", "Trombosit", "Plasma darah"], answer: 2, ex: "Trombosit (keping darah) menempel pada luka dan melepaskan faktor pembekuan, memulai kaskade koagulasi yang berakhir pada pembentukan benang fibrin." },
+  ],
+  pernapasan: [
+    { q: "Pertukaran gas O₂ dan CO₂ di paru-paru terjadi di...", options: ["Bronkus", "Trakea", "Bronkiolus", "Alveolus"], answer: 3, ex: "Alveolus: kantung udara berdinding sangat tipis (selapis sel epitel) dan dikelilingi kapiler — ideal untuk difusi O₂ masuk dan CO₂ keluar." },
+    { q: "Saat inspirasi paksa, otot yang berkontraksi adalah...", options: ["Hanya diafragma", "Diafragma dan otot antar tulang rusuk eksternal", "Hanya otot antar tulang rusuk", "Otot perut"], answer: 1, ex: "Inspirasi paksa melibatkan diafragma (kontraksi → turun) + otot interkostal eksternal (tulang rusuk naik) untuk memaksimalkan volume rongga dada." },
+    { q: "Fungsi tulang rawan berbentuk C pada trakea adalah...", options: ["Menghasilkan lendir", "Menjaga trakea tetap terbuka", "Menghangatkan udara", "Menyaring debu"], answer: 1, ex: "Cincin kartilago C-shape menjaga trakea agar tidak kolaps saat bernafas. Bagian belakang yang terbuka memungkinkan esofagus mengembang saat menelan." },
+  ],
+  pencernaan: [
+    { q: "Enzim yang memecah protein di lambung adalah...", options: ["Amilase", "Lipase", "Pepsin", "Tripsin"], answer: 2, ex: "Pepsin aktif di lingkungan asam lambung (pH ~2). Diproduksi sebagai pepsinogen (inaktif) yang diaktifkan oleh HCl. Memecah protein → pepton." },
+    { q: "Empedu yang dihasilkan hati berfungsi untuk...", options: ["Memecah protein", "Mengemulsikan lemak", "Menetralkan asam lambung", "Menghasilkan enzim lipase"], answer: 1, ex: "Empedu bukan enzim — ia mengemulsikan lemak (memecah gumpalan jadi butiran kecil) sehingga lipase bisa bekerja lebih efektif. Disimpan di kantung empedu." },
+    { q: "Absorpsi nutrisi terjadi paling banyak di...", options: ["Lambung", "Usus besar", "Usus halus", "Mulut"], answer: 2, ex: "Usus halus memiliki vili dan mikrovili yang sangat memperluas permukaan absorpsi. Nutrisi dari pencernaan diserap di sini dan masuk ke pembuluh darah/getah bening." },
+  ],
+  ekskresi: [
+    { q: "Tahap pembentukan urin di glomerulus disebut...", options: ["Reabsorpsi", "Augmentasi", "Filtrasi", "Sekresi"], answer: 2, ex: "Filtrasi terjadi di glomerulus (kapiler) — tekanan darah tinggi memaksa air, gula, garam, urea keluar ke kapsul Bowman sebagai filtrat/urin primer." },
+    { q: "Zat yang TIDAK seharusnya ada dalam urin normal adalah...", options: ["Urea", "Air", "Garam mineral", "Glukosa"], answer: 3, ex: "Glukosa diserap kembali sepenuhnya saat reabsorpsi di tubulus kontortus proksimal. Adanya glukosa dalam urin (glikosuria) mengindikasikan diabetes mellitus." },
+    { q: "Organ ekskresi yang juga berfungsi membuang bilirubin adalah...", options: ["Ginjal", "Paru-paru", "Kulit", "Hati"], answer: 3, ex: "Hati merombak eritrosit tua → hemoglobin dipecah → bilirubin diekskresikan lewat empedu ke usus → memberi warna kuning pada feses dan urin." },
+  ],
+  saraf: [
+    { q: "Bagian neuron yang menerima impuls dari neuron lain adalah...", options: ["Akson", "Nodus Ranvier", "Dendrit", "Selubung mielin"], answer: 2, ex: "Dendrit (dari bahasa Yunani: pohon) = percabangan di dekat badan sel yang menerima sinyal. Akson = kirim sinyal ke neuron berikutnya." },
+    { q: "Pada gerak refleks, impuls saraf melewati...", options: ["Reseptor → otak → efektor", "Reseptor → sumsum tulang belakang → efektor", "Reseptor → saraf perifer → otak", "Efektor → otak → reseptor"], answer: 1, ex: "Refleks spinal: tidak melalui otak. Impuls hanya ke sumsum tulang belakang (interneuron) lalu langsung ke efektor. Makanya lebih cepat dari gerak sadar." },
+    { q: "Neurotransmiter yang paling berperan di sambungan neuromuskular (NMJ) adalah...", options: ["Dopamin", "Serotonin", "GABA", "Asetilkolin"], answer: 3, ex: "Asetilkolin (ACh) dilepaskan dari ujung akson motorik ke celah sinapsis NMJ → berikatan dengan reseptor di otot → memicu kontraksi." },
+  ],
+  hormon: [
+    { q: "Hormon yang menurunkan kadar gula darah adalah...", options: ["Glukagon", "Adrenalin", "Insulin", "Kortisol"], answer: 2, ex: "Insulin dari sel beta pankreas → merangsang sel mengambil glukosa dari darah → glukosa disimpan sebagai glikogen di hati & otot → gula darah turun." },
+    { q: "Hipofisis anterior menghasilkan hormon...", options: ["ADH dan oksitosin", "Adrenalin dan kortisol", "GH, TSH, FSH, LH, ACTH, prolaktin", "Tiroksin dan kalsitonin"], answer: 2, ex: "Hipofisis anterior = kelenjar 'master'. Menghasilkan GH (pertumbuhan), TSH (stimulasi tiroid), FSH & LH (reproduksi), ACTH (adrenal), prolaktin (ASI)." },
+    { q: "Mekanisme umpan balik negatif dalam sistem hormon bertujuan untuk...", options: ["Meningkatkan produksi hormon terus-menerus", "Menjaga homeostasis kadar hormon", "Mempercepat respons tubuh terhadap stres", "Menyimpan hormon di kelenjar"], answer: 1, ex: "Feedback negatif: kadar hormon naik → sinyal ke hipotalamus/hipofisis untuk kurangi sekresi → hormon turun → sinyal produksi lagi. Siklus ini menjaga keseimbangan." },
+  ],
+  reproduksi: [
+    { q: "Ovulasi terjadi pada hari ke berapa dari siklus menstruasi 28 hari?", options: ["Hari 1-5", "Hari 7", "Hari 14", "Hari 21-28"], answer: 2, ex: "Ovulasi terjadi sekitar hari ke-14, dipicu oleh lonjakan LH (LH surge). Sel telur dilepas dari folikel yang matang (folikel de Graaf) ke tuba falopi." },
+    { q: "Hormon yang mempertahankan lapisan endometrium selama kehamilan awal adalah...", options: ["Estrogen dari hipofisis", "Progesteron dari korpus luteum / plasenta", "FSH dari ovarium", "LH dari uterus"], answer: 1, ex: "Setelah ovulasi, folikel → korpus luteum → produksi progesteron. Progesteron mempertahankan endometrium. Jika hamil, HCG dari embrio mempertahankan korpus luteum." },
+  ],
+  imun: [
+    { q: "Sel yang bertanggung jawab menghasilkan antibodi adalah...", options: ["Sel T sitotoksik", "Sel T helper", "Sel B / sel plasma", "Sel NK (Natural Killer)"], answer: 2, ex: "Sel B diaktifkan oleh antigen + bantuan sel T helper → berdiferensiasi menjadi sel plasma (pabrik antibodi) + sel memori B untuk respons di masa depan." },
+    { q: "Imunitas yang diperoleh dari vaksinasi termasuk...", options: ["Imunitas pasif alami", "Imunitas pasif buatan", "Imunitas aktif alami", "Imunitas aktif buatan"], answer: 3, ex: "Vaksin = imunitas aktif buatan. Tubuh sendiri yang membuat antibodi dan sel memori setelah terpapar antigen dari vaksin (yang dilemahkan/mati)." },
+    { q: "Fungsi sel T helper dalam sistem imun spesifik adalah...", options: ["Langsung membunuh sel terinfeksi", "Memproduksi antibodi", "Mengkoordinasikan dan mengaktifkan sel imun lain", "Membentuk lapisan pertahanan fisik"], answer: 2, ex: "Sel T helper (CD4+) = 'komandan' sistem imun. Mengeluarkan sitokin untuk mengaktifkan sel B, sel T sitotoksik, dan makrofag. HIV menyerang sel T helper." },
+  ],
+};
+
+let selectedTopics = [];
+let quizQuestions = [];
+let currentQIdx = 0;
+let score = 0;
+let answered = false;
+
+function renderTopicGrid() {
+  const grid = document.getElementById('topicGrid');
+  grid.innerHTML = quizTopics.map(t => `
+    <div class="topic-chip" id="tc-${t.id}" onclick="toggleTopic('${t.id}')">${t.label}</div>
+  `).join('');
+}
+
+function toggleTopic(id) {
+  const el = document.getElementById('tc-' + id);
+  if (selectedTopics.includes(id)) {
+    selectedTopics = selectedTopics.filter(x => x !== id);
+    el.classList.remove('selected');
+  } else {
+    selectedTopics.push(id);
+    el.classList.add('selected');
+  }
+}
+
+function startQuiz() {
+  const topics = selectedTopics.length ? selectedTopics : quizTopics.map(t => t.id);
+  quizQuestions = [];
+  topics.forEach(t => {
+    if (allQuestions[t]) quizQuestions = quizQuestions.concat(allQuestions[t]);
+  });
+  // Shuffle
+  for (let i = quizQuestions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [quizQuestions[i], quizQuestions[j]] = [quizQuestions[j], quizQuestions[i]];
+  }
+  quizQuestions = quizQuestions.slice(0, Math.min(15, quizQuestions.length));
+  currentQIdx = 0;
+  score = 0;
+  document.getElementById('quizSetup').style.display = 'none';
+  document.getElementById('quizResult').style.display = 'none';
+  document.getElementById('quizContainer').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = quizQuestions[currentQIdx];
+  const total = quizQuestions.length;
+  const pct = (currentQIdx / total * 100).toFixed(0);
+  const letters = ['A', 'B', 'C', 'D'];
+  document.getElementById('quizContainer').innerHTML = `
+    <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:${pct}%"></div></div>
+    <div class="quiz-meta"><span>Soal ${currentQIdx + 1} dari ${total}</span><span>Skor: ${score}</span></div>
+    <div class="question-card">
+      <div class="question-text">${q.q}</div>
+      <div class="option-list">
+        ${q.options.map((opt, i) => `
+          <button class="option-btn" id="opt-${i}" onclick="selectAnswer(${i})">
+            <span class="option-letter">${letters[i]}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="explanation" id="explanation"><strong>💡 Penjelasan:</strong> ${q.ex}</div>
+    </div>
+  `;
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = quizQuestions[currentQIdx];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.answer) btn.classList.add('correct');
+    else if (i === idx) btn.classList.add('wrong');
+  });
+  if (idx === q.answer) score++;
+  document.getElementById('explanation').classList.add('show');
+  setTimeout(() => {
+    currentQIdx++;
+    if (currentQIdx < quizQuestions.length) renderQuestion();
+    else showResult();
+  }, 2000);
+}
+
+function showResult() {
+  document.getElementById('quizContainer').style.display = 'none';
+  const pct = Math.round(score / quizQuestions.length * 100);
+  let msg = pct >= 80 ? '🏆 Luar biasa! Kamu siap ujian!' : pct >= 60 ? '👍 Bagus! Masih ada beberapa yang perlu direvisi.' : '💪 Semangat! Review lagi materi yang masih blank.';
+  document.getElementById('quizResult').innerHTML = `
+    <div class="score-circle">
+      <div class="score-num">${score}</div>
+      <div class="score-denom">dari ${quizQuestions.length}</div>
+    </div>
+    <div class="result-msg">${msg}</div>
+    <div class="result-sub">Persentase benar: ${pct}%</div>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="startQuiz()">Ulangi Soal →</button>
+      <button class="btn" onclick="backToSetup()">Ganti Topik</button>
+    </div>
+  `;
+  document.getElementById('quizResult').style.display = 'block';
+}
+
+function backToSetup() {
+  document.getElementById('quizResult').style.display = 'none';
+  document.getElementById('quizSetup').style.display = 'block';
+}
+
+// ===================== NAV =====================
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const tabs = document.querySelectorAll('.tab-btn');
+  const map = { home: 0, rangkuman: 1, flashcard: 2, soal: 3, metode: 4 };
+  if (map[id] !== undefined) tabs[map[id]].classList.add('active');
+}
+
+// ===================== CHAPTERS =====================
+function renderChapters() {
+  const grid = document.getElementById('chapterGrid');
+  grid.innerHTML = chapters.map((ch, i) => `
+    <div class="chapter-card" id="ch-${i}">
+      <div class="chapter-header" onclick="toggleChapter(${i})">
+        <span class="chapter-num">${ch.num}</span>
+        <span class="chapter-title">${ch.title}</span>
+        <span class="chapter-arrow">▼</span>
+      </div>
+      <div class="chapter-body">${ch.content}</div>
+    </div>
+  `).join('');
+}
+
+function toggleChapter(i) {
+  document.getElementById('ch-' + i).classList.toggle('open');
+}
+
+// ===================== INIT =====================
+renderChapters();
+renderTopicGrid();
+loadFlashcards();
+</script>
+</body>
+</html>
